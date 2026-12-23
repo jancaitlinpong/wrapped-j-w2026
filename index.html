@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jan &amp; William's 2026 Wrapped</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one phone-shaped story stage, tap right/left to move, one saturated color world per slide. Food-court palette: ketchup, mustard, pickle, lime, milkshake pink, on blackcurrant ink. */
+:root {
+  --ink: #1c1030;
+  --ketchup: #f0452f;
+  --mustard: #ffc233;
+  --pickle: #1f7a4d;
+  --lime: #c6eb5a;
+  --shake: #ffa3c4;
+  --white: #fffaf3;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  max-height: 860px;
+  border-radius: 28px;
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.5);
+}
+.bars {
+  position: absolute; z-index: 5; top: 12px; left: 14px; right: 14px;
+  display: flex; gap: 3px;
+}
+.bars i { flex: 1; height: 3px; border-radius: 2px; background: var(--fg); opacity: .28; transition: opacity .25s; }
+.bars i.done { opacity: 1; }
+.slide {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 44px 22px 26px;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+.stage { --fg: var(--white); }
+
+/* slide themes */
+.t-ink    { --bg: var(--ink);     --fg: var(--white); --ac: var(--mustard); --ac2: var(--shake); }
+.t-red    { --bg: var(--ketchup); --fg: var(--white); --ac: var(--mustard); --ac2: var(--ink); }
+.t-mustard{ --bg: var(--mustard); --fg: var(--ink);   --ac: var(--ketchup); --ac2: var(--ink); }
+.t-pickle { --bg: var(--pickle);  --fg: var(--white); --ac: var(--lime);    --ac2: var(--mustard); }
+.t-shake  { --bg: var(--shake);   --fg: var(--ink);   --ac: var(--ketchup); --ac2: var(--pickle); }
+.t-lime   { --bg: var(--lime);    --fg: var(--ink);   --ac: var(--pickle);  --ac2: var(--ketchup); }
+
+/* type */
+.eyebrow { font: 700 3.2cqw/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; opacity: .85; margin: 0 0 3cqw; }
+h1, h2, .big { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h1 { font-size: 14.5cqw; line-height: .95; }
+h2 { font-size: 9.5cqw; line-height: 1; }
+.big { font-size: 46cqw; line-height: .8; color: var(--ac); font-variant-numeric: tabular-nums; }
+p { margin: 0; }
+.lede { font-size: 4.6cqw; line-height: 1.35; margin-top: 3cqw; max-width: 30ch; }
+.small { font-size: 3.4cqw; line-height: 1.35; opacity: .8; }
+.hl { color: var(--ac); }
+.spacer { flex: 1; }
+
+/* entrance */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.slide.active .a { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@media (prefers-reduced-motion: reduce) { .slide.active .a { animation: none; } }
+
+/* photo placeholder */
+.ph {
+  display: grid; place-items: center; text-align: center;
+  border: 2px dashed currentColor; border-radius: 14px;
+  background: repeating-linear-gradient(135deg, rgba(128,128,128,.14) 0 8px, rgba(128,128,128,.04) 8px 16px);
+  font: 700 3cqw/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; opacity: .75; padding: 6px;
+}
+
+/* ranked list */
+.rank { list-style: none; margin: 4cqw 0 0; padding: 0; display: flex; flex-direction: column; gap: 3.4cqw; }
+.rank li { display: flex; gap: 4cqw; align-items: baseline; }
+.rank .n { font: 800 11cqw/1 var(--display); color: var(--ac); min-width: 8cqw; font-variant-numeric: tabular-nums; }
+.rank b { display: block; font: 800 5.6cqw/1.1 var(--display); }
+.rank span { display: block; font-size: 3.5cqw; opacity: .85; margin-top: 2px; }
+
+/* tracks */
+.track { display: flex; gap: 3.5cqw; align-items: center; }
+.cover { width: 17cqw; height: 17cqw; border-radius: 8px; flex: none; }
+.track b { display: block; font: 800 5.4cqw/1.1 var(--display); }
+.track span { font-size: 3.5cqw; opacity: .85; }
+.tracks { display: flex; flex-direction: column; gap: 3.6cqw; margin-top: 5cqw; }
+.c1 { background: linear-gradient(135deg, var(--ketchup), var(--mustard)); }
+.c2 { background: linear-gradient(135deg, var(--shake), var(--ink)); }
+.c3 { background: linear-gradient(135deg, var(--lime), var(--pickle)); }
+.c4 { background: linear-gradient(135deg, var(--mustard), var(--ketchup)); }
+.c5 { background: linear-gradient(135deg, var(--ink), var(--shake)); }
+.tracks .cover { width: 15cqw; height: 15cqw; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 2cqw; margin-top: 4cqw; }
+.chip {
+  font: 700 4cqw/1 var(--body); padding: 2.4cqw 3.4cqw; border-radius: 99px;
+  border: 2px solid currentColor;
+}
+.chip.on { background: var(--ac); color: var(--bg); border-color: var(--ac); }
+.chips:not(.more) .chip:not(.on) { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chips:not(.more) .chip { font-size: 3.6cqw; padding: 2cqw 3cqw; }
+.chips.more { gap: 1.5cqw; }
+.chips.more .chip { font-size: 2.9cqw; padding: 1.5cqw 2.3cqw; border-width: 1.5px; opacity: .85; }
+.chips.more .chip.kebab { background: var(--ketchup); color: var(--white); border-color: var(--ketchup); opacity: 1; }
+.chips.more .chip.many { background: var(--ink); color: var(--shake); border-color: var(--ink); opacity: 1; letter-spacing: .08em; }
+.chip.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+/* census */
+.census { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; margin-top: 5cqw; }
+.census .num { font: 800 30cqw/.85 var(--display); color: var(--ac); }
+.census h3 { font: 800 5cqw/1 var(--display); margin: 2cqw 0 0; }
+.census p { font-size: 3.2cqw; line-height: 1.5; opacity: .9; margin-top: 2cqw; }
+
+/* two columns */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5cqw; margin-top: 5cqw; }
+.cols h3 { font: 800 5.4cqw/1 var(--display); margin: 0 0 1.5cqw; color: var(--ac); }
+.cols .tag { font-size: 3cqw; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; opacity: .8; margin-bottom: 3cqw; display: block; }
+.cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2.4cqw; }
+.cols li { font-size: 3.7cqw; line-height: 1.25; padding-bottom: 2.4cqw; border-bottom: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+
+/* personalities */
+.names { display: flex; flex-wrap: wrap; gap: 2.6cqw; margin-top: 6cqw; }
+.names span { font: 800 8cqw/1 var(--display); padding: 1.6cqw 4cqw; border-radius: 99px; background: var(--fg); color: var(--bg); }
+.names.sm { margin-top: 2.5cqw; gap: 2cqw; }
+.names.sm span { font-size: 5.6cqw; padding: 1.4cqw 3.2cqw; }
+.names span:nth-child(3n+1) { background: var(--ac); color: var(--bg); }
+.names span:nth-child(3n+2) { background: var(--ac2); color: var(--fg); }
+.names span:nth-child(odd) { transform: rotate(-3deg); }
+.names span:nth-child(even) { transform: rotate(2.5deg); }
+
+/* kids */
+.kids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6cqw; margin-top: 5cqw; }
+.kid { display: flex; flex-direction: column; gap: 1.2cqw; font-size: 3.1cqw; font-weight: 700; line-height: 1.15; }
+.kid .ph { aspect-ratio: 1; border-radius: 50%; }
+.kid img { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; display: block; }
+
+/* awards */
+.awards { display: flex; flex-direction: column; gap: 3cqw; margin-top: 4cqw; }
+.award { display: flex; gap: 3cqw; align-items: flex-start; padding-bottom: 3cqw; border-bottom: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+.award:last-child { border-bottom: 0; }
+.medal { flex: none; width: 9cqw; height: 9cqw; border-radius: 50%; background: var(--ac); color: var(--bg); display: grid; place-items: center; font: 800 4.6cqw/1 var(--display); }
+.medal.j { background: var(--ac2); color: var(--ink); }
+.medal.o { background: transparent; color: var(--ac); border: 2px solid var(--ac); }
+.credits { list-style: none; margin: 2cqw 0 0; padding: 0; display: flex; flex-direction: column; gap: 1.6cqw; font-size: 3.3cqw; line-height: 1.3; }
+.credits b { font-weight: 700; }
+.award b { display: block; font: 800 4.6cqw/1.1 var(--display); }
+.award span { display: block; font-size: 3.3cqw; opacity: .85; margin-top: 2px; }
+
+/* stats */
+.stats { display: flex; flex-direction: column; gap: 3.4cqw; margin-top: 4cqw; }
+.stat .v { font: 800 11.5cqw/.9 var(--display); color: var(--ac); }
+.stat .l { font-size: 3.7cqw; line-height: 1.3; margin-top: 1cqw; }
+.draft { display: inline-block; font: 700 2.8cqw/1 var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 1.2cqw 2.2cqw; border: 1.5px solid currentColor; border-radius: 99px; opacity: .8; }
+
+/* personality */
+.meter { margin-top: 4cqw; display: flex; flex-direction: column; gap: 3cqw; }
+.meter div { font-size: 3.6cqw; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 1.2cqw; }
+.meter .bar { height: 2.6cqw; border-radius: 99px; background: color-mix(in srgb, var(--fg) 25%, transparent); overflow: hidden; }
+.meter .bar i { display: block; height: 100%; background: var(--ac); border-radius: 99px; }
+
+/* photo wall */
+.wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; margin-top: 5cqw; }
+.wall img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; display: block; background: rgba(255,255,255,.08); }
+
+/* playlist */
+.plcover { width: 56cqw; aspect-ratio: 1; border-radius: 10px; margin: 5cqw 0 4cqw; background: linear-gradient(135deg, var(--ketchup) 0%, var(--shake) 55%, var(--lime) 100%); display: flex; align-items: flex-end; padding: 4cqw; box-sizing: border-box; color: var(--ink); font: 800 9cqw/.95 var(--display); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+.btn { display: inline-block; font: 800 4.2cqw/1 var(--display); padding: 3.6cqw 6cqw; border-radius: 99px; background: var(--ac); color: var(--bg); text-decoration: none; border: 0; cursor: pointer; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: default; }
+.tl { list-style: none; padding: 0; margin: 0 0 5cqw; display: flex; flex-direction: column; gap: 1.8cqw; font-size: 3.8cqw; }
+.tl li { display: flex; gap: 3cqw; }
+.tl li span:first-child { opacity: .6; min-width: 4cqw; font-variant-numeric: tabular-nums; }
+
+/* message */
+.note { margin-top: 5cqw; padding: 5cqw; border: 2px dashed currentColor; border-radius: 14px; font: 500 4.4cqw/1.5 var(--body); opacity: .85; }
+
+.vidwrap { flex: 1; min-height: 0; display: flex; justify-content: center; margin: 4cqw 0 3cqw; }
+.vidwrap video { max-width: 100%; max-height: 100%; height: 100%; aspect-ratio: 9/16; object-fit: contain; border-radius: 14px; background: var(--ink); box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+/* summary */
+.sum { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw 4cqw; margin-top: 5cqw; }
+.sum .v { font: 800 12cqw/.9 var(--display); color: var(--ac); }
+.sum .l { font-size: 3.3cqw; line-height: 1.25; margin-top: 1cqw; }
+.sum .wide { grid-column: 1 / -1; }
+
+.hint { font-size: 3.3cqw; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; opacity: .7; }
+.blob { position: absolute; border-radius: 50%; pointer-events: none; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+</style>
+
+<style>html{color-scheme:dark}body{margin:0}img,video{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="William's 2026 Wrapped"><div class="bars" id="bars"></div></div>
+
+<script>
+/* Fill these in later. */
+var PLAYLIST_URL = "https://open.spotify.com/playlist/2tBMrLR7zwXxPdNgDz5edu";
+var SLIDES = [];
+function S(cls, html) { SLIDES.push({ cls: cls, html: html }); }
+
+/* 1 intro */
+S("t-ink", '\
+<div class="blob" style="width:90cqw;height:90cqw;right:-30cqw;top:18cqw;background:var(--ketchup)"></div>\
+<div class="blob" style="width:60cqw;height:60cqw;left:-20cqw;bottom:20cqw;background:var(--pickle)"></div>\
+<div style="position:relative;display:flex;flex-direction:column;height:100%">\
+<p class="eyebrow a" style="--i:0;color:var(--mustard)">Wrapped &middot; 2026</p>\
+<div class="spacer"></div>\
+<h1 class="a" style="--i:1">Jan &amp; William’s<br>year, <span class="hl">wrapped.</span></h1>\
+<p class="lede a" style="--i:2">2026, as told by Jan. Starring Jan, William, 14 personalities and 9 plush children.</p>\
+<div class="spacer"></div>\
+<p class="hint a" style="--i:3">Tap to begin</p>\
+</div>');
+
+/* 2 days */
+S("t-red", '\
+<p class="eyebrow a" style="--i:0">Time together</p>\
+<h2 class="a" style="--i:1">Since March 7, we’ve been together for</h2>\
+<div class="spacer"></div>\
+<div class="big a" style="--i:2" data-count="291">291</div>\
+<p class="lede a" style="--i:3">days. Not that anyone’s counting. (Jan is counting.)</p>\
+<div class="spacer"></div>\
+<div class="a" style="--i:4;display:flex;gap:4cqw;align-items:center">\
+<img src="photos/p7.jpg" alt="The bouquet of lilies and carnations from the first date" style="width:30cqw;height:30cqw;object-fit:cover;object-position:50% 40%;border-radius:12px;flex:none">\
+<p class="small" style="opacity:1;font-size:3.8cqw"><b>March 7, 2026.</b> The flowers from our first date.</p>\
+</div>');
+
+/* 3 dates */
+S("t-mustard", '\
+<p class="eyebrow a" style="--i:0">Most memorable dates</p>\
+<h2 class="a" style="--i:1">Five dates we’ll never live down</h2>\
+<ol class="rank">\
+<li class="a" style="--i:2"><span class="n">1</span><div><b>McDonald’s</b><span>Board games, fries as the prize</span></div></li>\
+<li class="a" style="--i:3"><span class="n">2</span><div><b>Pizza Hut</b><span>Two pizzas, split exactly in half</span></div></li>\
+<li class="a" style="--i:4"><span class="n">3</span><div><b>Fat Skillet</b><span>Halloween. Jan thought she was poisoned.</span></div></li>\
+<li class="a" style="--i:5"><span class="n">4</span><div><b>Trinoma Taco Bell</b><span>Followed by <i>Project Hail Mary</i></span></div></li>\
+<li class="a" style="--i:6"><span class="n">5</span><div><b>CDC</b><span>Where William stole Jan a KFC plate</span></div></li>\
+</ol>');
+
+/* 4 songs */
+S("t-pickle", '\
+<p class="eyebrow a" style="--i:0">Top songs</p>\
+<h2 class="a" style="--i:1">The soundtrack to <span class="hl">alonzochella</span></h2>\
+<div class="tracks">\
+<div class="track a" style="--i:2"><div class="cover c1"></div><div><b>I.F.L.Y.</b><span>Bazzi</span></div></div>\
+<div class="track a" style="--i:3"><div class="cover c2"></div><div><b>GO BABY</b><span>Justin Bieber</span></div></div>\
+<div class="track a" style="--i:4"><div class="cover c3"></div><div><b>Easy</b><span>Mac Ayres</span></div></div>\
+<div class="track a" style="--i:5"><div class="cover c4"></div><div><b>Titi Me Preguntó</b><span>Bad Bunny</span></div></div>\
+<div class="track a" style="--i:6"><div class="cover c5"></div><div><b>Nicole Kidman</b><span>ADÉLA</span></div></div>\
+</div>\
+<div class="spacer"></div>\
+<p class="small a" style="--i:7">Replayed more than any restaurant. Almost.</p>');
+
+/* 5 top spots */
+S("t-shake", '\
+<p class="eyebrow a" style="--i:0">Top eats</p>\
+<h2 class="a" style="--i:1;font-size:8.5cqw">Everywhere we ate. These ones won.</h2>\
+<p class="small a" style="--i:2;margin-top:3cqw">The favorites</p>\
+<div class="chips" style="margin-top:2cqw">\
+<span class="chip a" style="--i:2">North Park</span>\
+<span class="chip a" style="--i:2">Ilocos Empanada</span>\
+<span class="chip a" style="--i:3">Ralph’s</span>\
+<span class="chip on a" style="--i:3">Sichuan Malatang &times;5+</span>\
+<span class="chip a" style="--i:4">Los Tacos</span>\
+<span class="chip a" style="--i:4">Shao Kao</span>\
+<span class="chip a" style="--i:5">Carlo’s</span>\
+<span class="chip a" style="--i:5">Gubat</span>\
+<span class="chip a" style="--i:6">Pierre’s</span>\
+<span class="chip a" style="--i:6">Super Normal</span>\
+<span class="chip a" style="--i:6">Apag</span>\
+<span class="chip a" style="--i:6">Yugen</span>\
+<span class="chip a" style="--i:6">Jiang Nan</span>\
+<span class="chip a" style="--i:6">Paradise Dynasty</span>\
+</div>\
+<p class="small a" style="--i:7;margin-top:4cqw">And everywhere else we ate</p>\
+<div class="chips more" style="margin-top:2cqw">\
+<span class="chip a" style="--i:7">Pluck</span><span class="chip a" style="--i:7">Lemon &amp; Olives</span><span class="chip a" style="--i:7">Hatch</span><span class="chip a" style="--i:7">Kenny Rogers</span>\
+<span class="chip a" style="--i:8">Mila’s</span><span class="chip a" style="--i:8">Good Taste</span><span class="chip a" style="--i:8">Bar Flora</span><span class="chip a" style="--i:8">Carousel</span>\
+<span class="chip a" style="--i:8">Som Thai</span><span class="chip a" style="--i:8">Halong</span><span class="chip a" style="--i:8">Noodle Lab</span><span class="chip a" style="--i:9">Denny’s</span>\
+<span class="chip a" style="--i:9">La Pita</span><span class="chip a" style="--i:9">Cutie Pie</span><span class="chip a" style="--i:9">Salcedo</span><span class="chip a" style="--i:9">Pattie Pie</span>\
+<span class="chip a" style="--i:9">Rafre</span><span class="chip a" style="--i:9">Tara</span><span class="chip a" style="--i:9">Ramen Ron</span><span class="chip a" style="--i:9">Puradak</span>\
+<span class="chip kebab a" style="--i:10">Kebab in front of Olive Young</span><span class="chip a" style="--i:10">Chagee</span>\
+<span class="chip many a" style="--i:11">AND MANY MORE</span>\
+</div>\
+<div class="spacer"></div>\
+<p class="small a" style="--i:12;font-weight:700">Sichuan Malatang alone: at least 5 visits. Is it a lifestyle? It is.</p>');
+
+/* 6 census */
+S("t-lime", '\
+<p class="eyebrow a" style="--i:0">The census</p>\
+<h2 class="a" style="--i:1">We tried every burger and taco in town</h2>\
+<div class="census">\
+<div class="a" style="--i:2"><div class="num">7</div><h3>Burger shops</h3><p>Love Burger, Ta-ka, Bored and Hungry, Shake Shack, Burnt Diner, Shaky Buns, Sweet Ecstasy</p></div>\
+<div class="a" style="--i:3"><div class="num">6</div><h3>Taco places</h3><p>La Grima, Taqueria Franco, Los Tacos, Taco Bell, Tekila, Taquero</p></div>\
+</div>\
+<div class="spacer"></div>\
+<p class="small a" style="--i:4">Fat Skillet isn’t on the burger list. We don’t talk about Fat Skillet.</p>');
+
+/* 7 kitchen */
+S("t-ink", '\
+<p class="eyebrow a" style="--i:0">In the kitchen</p>\
+<h2 class="a" style="--i:1">One of us cooks <span class="hl">mostly healthy</span>. One of us cooks <span style="color:var(--shake)">with the heart.</span></h2>\
+<div class="cols">\
+<div class="a" style="--i:2"><h3>Jan’s menu</h3><span class="tag">Macros: mostly balanced</span><ul>\
+<li>Udon carbonara</li><li>Tres leches</li><li>Tofu eggs with minced chicken</li><li>Five-spice chicken breast</li><li>Sukiyaki</li><li>Ground beef, sweet potato, avocado and cottage cheese</li></ul></div>\
+<div class="a" style="--i:3"><h3 style="color:var(--shake)">William’s menu</h3><span class="tag">Macros: bulking</span><ul>\
+<li>Bicol express</li><li>Shirataki fried rice</li><li>Garlic shrimp pasta</li><li>Nilaga with liver</li><li>Tomato and eggs</li><li>Steak</li><li>Ma-la tofu</li></ul></div>\
+</div>');
+
+/* 8 personalities */
+S("t-red", '\
+<p class="eyebrow a" style="--i:0">Cast list</p>\
+<h1 class="a" style="--i:1;font-size:12cqw">14 personalities.<br>2 people.</h1>\
+<p class="small a" style="--i:2;margin-top:5cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase">William’s cast</p>\
+<div class="names sm">\
+<span class="a" style="--i:3">John</span><span class="a" style="--i:3">Jay</span><span class="a" style="--i:4">Junmar</span><span class="a" style="--i:4">Jabron</span>\
+<span class="a" style="--i:5">Jack</span><span class="a" style="--i:5">Jeff</span><span class="a" style="--i:6">Jasper</span><span class="a" style="--i:6">Brick</span>\
+</div>\
+<p class="small a" style="--i:7;margin-top:5cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Jan’s cast</p>\
+<div class="names sm">\
+<span class="a" style="--i:8">January</span><span class="a" style="--i:8">Jiden</span><span class="a" style="--i:9">Janiqua</span><span class="a" style="--i:9">Janiel</span>\
+<span class="a" style="--i:10">Janice</span><span class="a" style="--i:10">Jannifer</span>\
+</div>\
+<div class="spacer"></div>\
+<p class="small a" style="--i:11;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Credits</p>\
+<ul class="credits a" style="--i:12">\
+<li><b>Brick</b> loves pork. It is his entire personality.</li>\
+<li><b>Jeff</b> had the ideas. <b>Jay</b> made them happen. Management and operations.</li>\
+<li><b>Jack</b> had the most airtime. Nobody asked for the director’s cut.</li>\
+<li><b>January</b> is William’s favorite: the athlete and alcoholic.</li>\
+</ul>');
+
+/* 9 kids */
+S("t-mustard", '\
+<p class="eyebrow a" style="--i:0">The family</p>\
+<h2 class="a" style="--i:1">9 children. Zero custody agreement.</h2>\
+<div class="kids">\
+<div class="kid a" style="--i:2"><img src="photos/k_poco_happy.jpg" alt="Happy Poco, an orange plush with green feet" style="object-position:50% 55%">Happy Poco</div>\
+<div class="kid a" style="--i:2"><img src="photos/k_poco_sad.jpg" alt="Sad Poco, an orange plush with green feet" style="object-position:50% 50%">Sad Poco</div>\
+<div class="kid a" style="--i:3"><img src="photos/k_poco_laugh.jpg" alt="Laughing Poco, an orange plush with green feet" style="object-position:50% 50%">Laughing Poco</div>\
+<div class="kid a" style="--i:3"><img src="photos/k_pilot.jpg" alt="Pilot Nailong in a cap and goggles" style="object-position:50% 35%">Pilot Nailong</div>\
+<div class="kid a" style="--i:4"><img src="photos/k_street.jpg" alt="Street Nailong in a blue hoodie on a skateboard" style="object-position:50% 40%">Street Nailong</div>\
+<div class="kid a" style="--i:4"><img src="photos/k_figurine.jpg" alt="Pasaway Nailong figurine sticking its tongue out" style="object-position:50% 50%">Pasaway Nailong</div>\
+<div class="kid a" style="--i:5"><img src="photos/k_bpo.jpg" alt="B-po, the burger bear pillow" style="object-position:50% 50%">B-po</div>\
+<div class="kid a" style="--i:5"><img src="photos/k_squishy.jpg" alt="Squishy Nailong, a yellow figure" style="object-position:50% 20%">Squishy Nailong</div>\
+<div class="kid a" style="--i:6"><img src="photos/k_squishy.jpg" alt="Squishy Nailong, a yellow figure" style="object-position:50% 20%">Squishy Nailong</div>\
+</div>');
+
+/* 10 awards */
+S("t-ink", '\
+<p class="eyebrow a" style="--i:0">The 2026 awards</p>\
+<h2 class="a" style="--i:1;font-size:8.5cqw">And the winners are</h2>\
+<div class="awards" style="gap:2.6cqw">\
+<div class="award a" style="--i:2"><div class="medal">W</div><div><b>Leading Man &amp; Entire Supporting Cast</b><span>8 personalities. 1 actor. No understudies.</span></div></div>\
+<div class="award a" style="--i:3"><div class="medal">W</div><div><b>Grab Premium of the Year</b><span>Always drives Jan. Tips accepted in snacks.</span></div></div>\
+<div class="award a" style="--i:4"><div class="medal">W</div><div><b>Tambay of the Year</b><span>Lives in Jan’s condo. Pays no rent. Brings no luggage.</span></div></div>\
+<div class="award a" style="--i:5"><div class="medal">W</div><div><b>Sarap Award for Yami Bites</b><span>Best food critic. Bradley Tries and Remy Eats are shaking.</span></div></div>\
+<div class="award a" style="--i:6"><div class="medal j">J</div><div><b>The GTA Award</b><span>1 plate only, 2 candles, 1 knife, stolen. Next target: an Innova.</span></div></div>\
+<div class="award a" style="--i:7"><div class="medal j">J</div><div><b>The BANGBANGBANG Award</b><span>Speedy and efficient. Done before William finds parking.</span></div></div>\
+<div class="award a" style="--i:8"><div class="medal o">★</div><div><b>Villain of the Year: Ate Pandesal</b><span>Would not let William park near the condo.</span></div></div>\
+<div class="award a" style="--i:9"><div class="medal o">★</div><div><b>Favorite Child: B-po</b><span>Not even close.</span></div></div>\
+</div>');
+
+/* 11 stats 1 */
+S("t-lime", '\
+<p class="eyebrow a" style="--i:0">Totally real stats</p>\
+<h2 class="a" style="--i:1">Counted <span class="hl">very</span> carefully</h2>\
+<div class="stats">\
+<div class="stat a" style="--i:2"><div class="v">87</div><div class="l">times William said “10 more minutes.” It was actually 10 minutes: 3 times.</div></div>\
+<div class="stat a" style="--i:3"><div class="v">500</div><div class="l">reels exchanged of Chippy and Chipette.</div></div>\
+<div class="stat a" style="--i:3"><div class="v">10+</div><div class="l">empanadas eaten. Ilocos Empanada keeps sending us thank-you energy.</div></div>\
+<div class="stat a" style="--i:4"><div class="v">2,400 km</div><div class="l">driven by William, Grab Premium, one passenger, zero ratings.</div></div>\
+<div class="stat a" style="--i:5"><div class="v">50+</div><div class="l">new restaurants added to the list this year.</div></div>\
+</div>');
+
+/* 11b stats 2 */
+S("t-red", '\
+<p class="eyebrow a" style="--i:0">More totally real stats</p>\
+<h2 class="a" style="--i:1">Naps, fries and long distance</h2>\
+<div class="stats">\
+<div class="stat a" style="--i:2"><div class="v">14</div><div class="l">times we plopped dead. Mid-movie, mid-sentence, mid-everything.</div></div>\
+<div class="stat a" style="--i:3"><div class="v">31</div><div class="l">large Potato Corner fries, BBQ and sour cream. Never any other flavor.</div></div>\
+<div class="stat a" style="--i:4"><div class="v">9</div><div class="l">airport drives for “long distance,” meaning Jan goes to the province for work for a few days.</div></div>\
+<div class="stat a" style="--i:5"><div class="v" style="font-size:9cqw">1 plate · 2 candles · 1 knife</div><div class="l">stolen. Not on trial. Yet.</div></div>\
+</div>');
+
+/* 12 listening personality: us */
+S("t-pickle", '\
+<p class="eyebrow a" style="--i:0">Our listening personality</p>\
+<h1 class="a" style="--i:1;color:var(--lime)">The Loyal<br>Replay<br>Button</h1>\
+<p class="lede a" style="--i:2">Same songs. Same restaurants. Same condo. We don’t skip what we love.</p>\
+<div class="meter a" style="--i:3">\
+<div><span>Replays</span><span>100%</span></div><div class="bar"><i style="width:100%"></i></div>\
+<div><span>Skips</span><span>0%</span></div><div class="bar"><i style="width:2%"></i></div>\
+<div><span>Sichuan Malatang visits</span><span>5+</span></div><div class="bar"><i style="width:88%"></i></div>\
+<div><span>Personalities between us</span><span>14</span></div><div class="bar"><i style="width:100%"></i></div>\
+<div><span>Plush children</span><span>9</span></div><div class="bar"><i style="width:90%"></i></div>\
+</div>\
+<div class="spacer"></div>\
+<p class="small a" style="--i:4">Top genres: Food, Cinema, Long drives, Baby.</p>');
+
+
+/* 13 photo wall */
+S("t-ink", '\
+<p class="eyebrow a" style="--i:0">The photo wall</p>\
+<h2 class="a" style="--i:1">Nine favorite moments</h2>\
+<div class="wall">\
+<img class="a" style="--i:2" src="photos/p1.jpg" alt="Jan and William leaning together in a doorway in Korea">\
+<img class="a" style="--i:2" src="photos/p2.jpg" alt="Jan and William at a wedding, William in a barong">\
+<img class="a" style="--i:3" src="photos/p3.jpg" alt="Jan and William in pottery aprons, mirror selfie">\
+<img class="a" style="--i:3" src="photos/p4.jpg" alt="Jan and William in a photo booth">\
+<img class="a" style="--i:4" src="photos/p5.jpg" alt="Jan and William under the stars in red light">\
+<img class="a" style="--i:4" src="photos/p6.jpg" alt="William holding a tiramisu with fried chicken and carbonara in front">\
+<img class="a" style="--i:5" src="photos/p7.jpg" alt="A bouquet of lilies and carnations">\
+<img class="a" style="--i:5" src="photos/p8.jpg" alt="Three baskets of freshly picked strawberries">\
+<img class="a" style="--i:6" src="photos/p9.jpg" alt="William holding the KFC plate he stole for Jan">\
+</div>');
+
+/* 14 playlist */
+(function () {
+  var btn = PLAYLIST_URL
+    ? '<a class="btn a" style="--i:4" href="' + PLAYLIST_URL + '" target="_blank" rel="noopener">Open on Spotify</a>'
+    : '<span class="btn a" style="--i:4" aria-disabled="true">Playlist link goes here</span>';
+  S("t-shake", '\
+<p class="eyebrow a" style="--i:0">The playlist</p>\
+<h2 class="a" style="--i:1">Everything you loved, in one place</h2>\
+<div class="plcover a" style="--i:2">Our<br>2026</div>\
+<ol class="tl a" style="--i:3">\
+<li><span>1</span><span>I.F.L.Y.</span></li><li><span>2</span><span>GO BABY</span></li><li><span>3</span><span>Easy</span></li><li><span>4</span><span>Titi Me Preguntó</span></li><li><span>5</span><span>Nicole Kidman</span></li><li><span>+</span><span>More to be added</span></li>\
+</ol>' + btn);
+})();
+
+/* 15 message */
+S("t-shake", '\
+<p class="eyebrow a" style="--i:0">One more thing</p>\
+<h2 class="a" style="--i:1">A note from Jan</h2>\
+<div class="vidwrap a" style="--i:2">\
+<video id="note-video" controls playsinline preload="metadata" poster="media/note-poster.jpg" src="media/note.mp4"></video>\
+</div>\
+<p class="small a" style="--i:3;text-align:center;font-weight:700">Tap play. Sound on.</p>');
+
+/* 16 summary */
+S("t-red", '\
+<p class="eyebrow a" style="--i:0">Jan &amp; William · 2026 Wrapped</p>\
+<h2 class="a" style="--i:1">The year in numbers</h2>\
+<div class="sum">\
+<div class="a" style="--i:2"><div class="v">291</div><div class="l">days together</div></div>\
+<div class="a" style="--i:2"><div class="v">5</div><div class="l">dates we can’t forget</div></div>\
+<div class="a" style="--i:3"><div class="v">13</div><div class="l">burger and taco places tried</div></div>\
+<div class="a" style="--i:3"><div class="v">5+</div><div class="l">trips to Sichuan Malatang</div></div>\
+<div class="a" style="--i:4"><div class="v">14</div><div class="l">personalities</div></div>\
+<div class="a" style="--i:4"><div class="v">9</div><div class="l">children</div></div>\
+<div class="a wide" style="--i:5"><div class="v" style="font-size:7cqw;line-height:1.05;color:var(--fg)">Top listener type: The Loyal Replay Button</div></div>\
+</div>\
+<div class="spacer"></div>\
+<p class="hint a" style="--i:6">See you in 2027. Tap to replay.</p>');
+
+(function () {
+  var stage = document.getElementById("stage");
+  var bars = document.getElementById("bars");
+  var cur = 0;
+  var els = SLIDES.map(function (s, i) {
+    var d = document.createElement("section");
+    d.className = "slide " + s.cls;
+    d.innerHTML = s.html;
+    stage.appendChild(d);
+    var b = document.createElement("i");
+    bars.appendChild(b);
+    return d;
+  });
+  var segs = bars.children;
+
+  function count(el) {
+    var n = el.querySelectorAll("[data-count]");
+    n.forEach(function (c) {
+      var target = +c.getAttribute("data-count");
+      var t0 = null;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { c.textContent = target; return; }
+      c.textContent = "0";
+      function step(t) {
+        if (!t0) t0 = t;
+        var p = Math.min((t - t0) / 1400, 1);
+        c.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function go(i) {
+    if (i < 0) i = 0;
+    if (i >= els.length) i = 0;
+    cur = i;
+    els.forEach(function (e, k) { e.classList.toggle("active", k === i); });
+    document.querySelectorAll("video").forEach(function (v) { v.pause(); });
+    for (var k = 0; k < segs.length; k++) segs[k].classList.toggle("done", k <= i);
+    stage.style.setProperty("--fg", getComputedStyle(els[i]).getPropertyValue("--fg"));
+    count(els[i]);
+    try { history.replaceState(null, "", "#s" + (i + 1)); } catch (e) {}
+  }
+  stage.addEventListener("click", function (e) {
+    if (e.target.closest("a, video")) return;
+    var r = stage.getBoundingClientRect();
+    if (e.clientX - r.left < r.width * 0.3) go(cur - 1); else go(cur + 1);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    if (e.key === "ArrowLeft") go(cur - 1);
+  });
+  var sx = null;
+  stage.addEventListener("touchstart", function (e) { sx = e.target.closest("video") ? null : e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    sx = null;
+    if (Math.abs(dx) > 50) { e.preventDefault(); go(cur + (dx < 0 ? 1 : -1)); }
+  });
+  var start = 0;
+  var m = /^#s(\d+)$/.exec(location.hash);
+  if (m) start = Math.min(Math.max(+m[1] - 1, 0), els.length - 1);
+  go(start);
+})();
+</script>
+
+</body>
+</html>
